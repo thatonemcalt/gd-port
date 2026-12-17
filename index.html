@@ -4,12 +4,25 @@
 <meta charset="utf-8">
 <title>Geometry Dash Browser Port</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="refresh" content="0; url=https://147.224.217.220.nip.io/webport/">
-<style>body{font-family:system-ui,sans-serif;background:#111;color:#eee;display:grid;place-items:center;min-height:100vh;margin:0;text-align:center}a{color:#7cc4ff}</style>
+<style>
+html,body{margin:0;height:100%;background:#000;overflow:hidden}
+iframe{position:fixed;inset:0;width:100%;height:100%;border:0;display:block}
+.fallback{position:fixed;left:0;right:0;bottom:0;z-index:2;margin:0;padding:8px;text-align:center;font:14px/1.4 system-ui,sans-serif;background:rgba(0,0,0,.8);color:#eee}
+.fallback a{color:#7cc4ff}
+.fallback[hidden]{display:none}
+</style>
 </head>
 <body>
-<p>Opening the Geometry Dash browser port&hellip;</p>
-<p><a href="https://147.224.217.220.nip.io/webport/">Open Geometry Dash browser port</a></p>
-<script>location.replace("https://147.224.217.220.nip.io/webport/");</script>
+<iframe id="game" src="https://147.224.217.220.nip.io/webport/" title="Geometry Dash browser port" allow="cross-origin-isolated; fullscreen; autoplay; clipboard-write; encrypted-media; gamepad; microphone; camera" allowfullscreen referrerpolicy="no-referrer"></iframe>
+<noscript><p class="fallback">Open the <a href="https://147.224.217.220.nip.io/webport/">Geometry Dash browser port</a>.</p></noscript>
+<p id="fallback" class="fallback" hidden>If the game does not load, <a href="https://147.224.217.220.nip.io/webport/">open the Geometry Dash browser port</a>.</p>
+<script>
+(function(){
+  var f = document.getElementById('game'), p = document.getElementById('fallback');
+  var loaded = false;
+  f.addEventListener('load', function(){ loaded = true; p.hidden = true; });
+  setTimeout(function(){ if (!loaded) p.hidden = false; }, 8000);
+})();
+</script>
 </body>
 </html>
