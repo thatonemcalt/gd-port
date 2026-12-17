@@ -172,7 +172,7 @@ async function handleProxy(request) {
     const v = res.headers.get(name);
     if (v) headers.set(name, v);
   }
-  headers.set("Cross-Origin-Resource-Policy", "same-origin");
+  harden(headers);
   return new Response(request.method === "HEAD" ? null : res.body, {
     status: res.status,
     statusText: res.statusText,
