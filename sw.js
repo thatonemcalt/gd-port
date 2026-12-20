@@ -132,6 +132,24 @@ async function handleNavigation(request) {
   }
 }
 
+function patchTouch(s) {
+  const pairs = [
+    ["    #tc-kb { position: fixed; left: -1000px; top: 0; opacity: 0; }", "    #tc-kb { position: fixed; left: 0; bottom: 0; width: 1px; height: 1px; padding: 0; margin: 0; border: 0; opacity: 0.01; font-size: 16px; background: transparent; color: transparent; caret-color: transparent; pointer-events: none; z-index: 5; -webkit-user-select: text !important; user-select: text !important; -webkit-touch-callout: default; }"],
+    ["        b.addEventListener(\"pointerdown\", (e) => {\n          (e.preventDefault(), e.stopPropagation(), fn(b));\n        }),", "        b.addEventListener(\"mousedown\", (e) => {\n          (e.preventDefault(), e.stopPropagation());\n        }),\n        b.addEventListener(\"pointerdown\", (e) => {\n          (e.preventDefault(), e.stopPropagation(), fn(b));\n        }),"],
+    ["  const press = (vk) => {\n      (send({ t: \"key\", vk, down: !0 }), send({ t: \"key\", vk, down: !1 }));\n    },", "  let kbWanted = !1;\n  const openKb = () => {\n      kbWanted = !0;\n      try { kb.focus({ preventScroll: !0 }); } catch { kb.focus(); }\n    },\n    closeKb = () => {\n      kbWanted = !1;\n      document.activeElement === kb && kb.blur();\n    };\n  (kb.addEventListener(\"focus\", () => { kbWanted = !0; }),\n    kb.addEventListener(\"blur\", () => { kbWanted = !1; }));\n  const press = (vk) => {\n      (send({ t: \"key\", vk, down: !0 }), send({ t: \"key\", vk, down: !1 }));\n    },"],
+    ["        e.key === \"Enter\" && kb.blur()));", "        e.key === \"Enter\" && closeKb()));"],
+    ["        (press(VK.enter), kb.blur());", "        (press(VK.enter), closeKb());"],
+    ["    tapBtn(\"keys\", `right:calc(var(--g) * 3.0 + var(--u) * 2.64 + ${R}); top:calc(var(--g) + ${T})`, () => {\n      document.activeElement === kb ? kb.blur() : kb.focus();\n    }));", "    (() => {\n      const b = tapBtn(\"keys\", `right:calc(var(--g) * 3.0 + var(--u) * 2.64 + ${R}); top:calc(var(--g) + ${T})`, () => {});\n      b.addEventListener(\"click\", (e) => {\n        (e.preventDefault(), e.stopPropagation(), kbWanted ? closeKb() : openKb());\n      });\n    })());"],
+    ["      document.activeElement === kb && !imeOn && kb.blur();", "      (document.activeElement === kb || kbWanted) && !imeOn && closeKb();"],
+  ];
+  if (!s.includes(pairs[0][0])) return s;
+  for (const [a, b] of pairs) {
+    if (!s.includes(a)) return s;
+    s = s.replace(a, b);
+  }
+  return s;
+}
+
 async function handleProxy(request) {
   const url = new URL(request.url);
   const rest = url.pathname.slice(PROXY_PREFIX.length);
@@ -173,6 +191,12 @@ async function handleProxy(request) {
     if (v) headers.set(name, v);
   }
   harden(headers);
+  if (rest === "vx61/page/touch.js" && res.status === 200 && request.method === "GET") {
+    const text = await res.text();
+    let out = text;
+    try { out = patchTouch(text); } catch {}
+    return new Response(out, { status: res.status, statusText: res.statusText, headers });
+  }
   return new Response(request.method === "HEAD" ? null : res.body, {
     status: res.status,
     statusText: res.statusText,
